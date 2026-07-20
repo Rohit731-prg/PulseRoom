@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { socket } from "../Utils/socket";
 import useUserStore from "../Store/UserStore";
-import { Toaster } from "react-hot-toast";
+import toast, { Toaster } from "react-hot-toast";
+import api from "../Utils/axiosInstance";
 
 interface Typer {
   _id: string;
@@ -29,12 +30,25 @@ function Room() {
     const isNearBottom =
       container.scrollHeight - container.scrollTop - container.clientHeight <
       100;
-
     if (isNearBottom) {
       bottomRef.current?.scrollIntoView({ behavior: "smooth" });
     }
   }, [messages]);
+
+  const fetch_old_message = async () => {
+    try {
+      const res = await api.post("message/get-all-message", { roomID });
+      console.log(res);
+      setMessages(res.data.massages);
+    } catch (err: any) {
+      toast.error(
+        err.response?.data?.message || err.message || "Internal Server Error",
+      );
+    }
+  };
+
   useEffect(() => {
+    fetch_old_message();
     const handleMessage = (data: any) => {
       setMessages((prev) => [...prev, data]);
     };
@@ -51,16 +65,24 @@ function Room() {
       }, 1500);
     };
 
+    const handleShowLeft = (data: any) => {
+      console.log("User left: ", data);
+      toast.success(`${data.name} left the Room..!`);
+    };
+
     socket.on("received-message", handleMessage);
     socket.on("room-users", handleUsers);
     socket.on("user-typing", handelTyping);
+    socket.on("user-left", handleShowLeft);
 
     return () => {
       socket.off("received-message", handleMessage);
       socket.off("room-users", handleUsers);
       socket.off("user-typing", handelTyping);
+      socket.off("user-left", handleShowLeft);
     };
   }, []);
+
   useEffect(() => {
     console.log("Joining room:", roomID);
 
@@ -85,7 +107,6 @@ function Room() {
   };
   return (
     <div className="h-screen flex flex-col bg-[#f7f7f7]">
-      {/* 🔥 Header */}
       <header className="flex items-center justify-between px-4 py-3 bg-white shadow-sm">
         <button className="text-gray-600">←</button>
 
@@ -111,9 +132,10 @@ function Room() {
       </div>
 
       {/* 🔥 Chat */}
-      <main 
-      ref={containerRef}
-      className="flex-1 overflow-y-auto px-3 py-4 space-y-3">
+      <main
+        ref={containerRef}
+        className="flex-1 overflow-y-auto px-3 py-4 space-y-3"
+      >
         {user &&
           messages.map((msg, i) => {
             const isMe = msg.sender._id?.toString() === user._id?.toString();

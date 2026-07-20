@@ -1,19 +1,18 @@
 import { useState } from "react";
 import useUserStore from "../Store/UserStore";
+import { useNavigate } from "react-router-dom";
+import toast, { Toaster } from "react-hot-toast";
 
 function Account() {
-  const { user } = useUserStore();
+  const navigate = useNavigate();
+  const { user, updateImage } = useUserStore();
   const [preview, setPreview] = useState<string | null>(null);
 
-  // 🔥 Handle image change
-  const handleImageChange = (e: any) => {
+  // Handle image change
+  const handleImageChange = async (e: any) => {
     const file = e.target.files[0];
-    if (!file) return;
-
-    const imageURL = URL.createObjectURL(file);
-    setPreview(imageURL);
-
-    // 👉 Later: upload to backend / cloudinary
+    if (!file) return toast.error("Selete a image");
+    await updateImage(file);
   };
 
   return (
@@ -68,20 +67,23 @@ function Account() {
 
         </div>
 
-        {/* 🔥 Action buttons */}
+        {/*  Action buttons */}
         <div className="mt-6 flex gap-3">
 
           <button className="flex-1 bg-black text-white py-2 rounded-lg text-sm">
             Save Changes
           </button>
 
-          <button className="flex-1 border border-gray-300 py-2 rounded-lg text-sm text-gray-600">
+          <button 
+          onClick={() => navigate("/")}
+          className="flex-1 border border-gray-300 py-2 rounded-lg text-sm text-gray-600">
             Logout
           </button>
 
         </div>
 
       </div>
+      <Toaster />
     </div>
   );
 }

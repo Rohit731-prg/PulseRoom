@@ -41,12 +41,13 @@ export const socketHandler = async (io) => {
         message,
       });
       await newMessage.save();
+      const user = await User.findById(socket.user._id).select("_id name image");
       io.to(roomID).emit("received-message", {
         message,
         sender: {
-          _id: socket.user._id,
-          name: socket.user.name,
-          image: socket.user.image,
+          _id: user._id,
+          name: user.name,
+          image: user.image,
         },
         createdAt: new Date(),
       });
@@ -54,10 +55,11 @@ export const socketHandler = async (io) => {
 
     socket.on("typing", async ({ roomID }) => {
       console.log(socket.user)
+      const user = await User.findById(socket.user._id).select("_id name image");
       socket.to(roomID).emit("user-typing", {
-        _id: socket.user._id,
-        name: socket.user.name,
-        image: socket.user.image,
+        _id: user._id,
+        name: user.name,
+        image: user.image,
       });
     });
 
@@ -69,13 +71,13 @@ export const socketHandler = async (io) => {
           { roomID },
           { $pull: { pertisipate: socket.user._id } }, // ✅ correct
         );
-
-        io.to(roomID).emit("user-left", socket.user._id);
-
+        const user = await User.findById(socket.user._id).select("_id name");
+        socket.to(roomID).emit("user-left", {
+          name: user.name
+        });
         userRoomMap.delete(socket.id);
       }
-
-      console.log("Disconnected:", socket.user?._id);
+      console.log("Disconnected:", socket.user);
     });
   });
 };

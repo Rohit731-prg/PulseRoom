@@ -34,6 +34,7 @@ export const registration = async (req, res) => {
 };
 
 export const authentication = async (req, res) => {
+  console.log("Request body: ", req.body);
   const { email, otp } = req.body;
   if (!email || !otp)
     return res.status(400).json({ message: "All detials are require" });
@@ -78,3 +79,12 @@ export const login = async (req, res) => {
     return res.status(500).json({ message: error.message });
   }
 };
+
+export const updateProfileImage = async (req, res) => {
+  try {
+    await User.findByIdAndUpdate(req.user._id, { $set: { image: req.image }});
+    return res.status(200).json({ message: "User Profile updated..!", image: req.image });
+  } catch (error) {
+    return res.status(500).json({ message: error.message })
+  }
+}

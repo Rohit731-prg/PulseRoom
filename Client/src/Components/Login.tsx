@@ -1,12 +1,15 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import useUserStore, { type LoginIn, type SignupIn } from "../Store/UserStore";
 import { useNavigate } from "react-router-dom";
-import { Toaster } from "react-hot-toast";
+import toast, { Toaster } from "react-hot-toast";
+import api from "../Utils/axiosInstance";
 
 function Login() {
-    const navigate = useNavigate();
+  const navigate = useNavigate();
   const [isLogin, setIsLogin] = useState(true);
   const { signUp, login } = useUserStore();
+  const [universities, setUniversities] = useState<any[]>([]);
+  const [collages, setCollages] = useState<any[]>([]);
 
   const [loginDetails, setLoginDetails] = useState<LoginIn>({
     email: "",
@@ -31,6 +34,20 @@ function Login() {
       if (result) return navigate("/auth");
     }
   };
+
+  const fetch_university = async () => {
+    try {
+      const res = await api.get("uni/university");
+      console.log(res.data.universits);
+      setUniversities(res.data.universits);
+    } catch (error: any) {
+      console.log(error);
+      toast.error(error.response.data.message || "Internal Server Error");
+    }
+  };
+  useEffect(() => {
+    fetch_university();
+  }, []);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100">
@@ -58,9 +75,7 @@ function Login() {
                 className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-black outline-none"
               />
 
-              <input
-                type="text"
-                placeholder="University"
+              <select
                 value={signupDetails.university}
                 onChange={(e) =>
                   setSignupDetails({
@@ -69,7 +84,14 @@ function Login() {
                   })
                 }
                 className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-black outline-none"
-              />
+              >
+                <option value="">Select University</option>
+                {universities.map((uni, index) => (
+                  <option key={index} value={uni.name}>
+                    {uni.name}
+                  </option>
+                ))}
+              </select>
             </>
           )}
 

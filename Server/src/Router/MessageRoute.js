@@ -4,6 +4,6 @@ import { getAllMessages } from "../Controller/MessageController.js";
 
 const router = express.Router();
 
-router.get("/get-all-message", verify, getAllMessages);
+router.post("/get-all-message", verify, getAllMessages);
 
 export default router;

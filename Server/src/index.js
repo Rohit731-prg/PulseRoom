@@ -8,6 +8,7 @@ import jwt from "jsonwebtoken";
 import UserRoute from "./Router/UserRoute.js";
 import RoomRoute from "./Router/RoomRoute.js";
 import MessageRoute from "./Router/MessageRoute.js";
+import CollageRoute from "./Router/CollageRoute.js"
 import cookieParser from "cookie-parser";
 import cookie from "cookie";
 import { socketHandler } from "./Socket/SocketHandler.js";
@@ -56,7 +57,8 @@ socketHandler(io);
 
 app.use("/api/user", UserRoute);
 app.use("/api/room", RoomRoute);
-app.use("/api/user", MessageRoute);
+app.use("/api/message", MessageRoute);
+app.use("/api/uni", CollageRoute);
 
 await connectDB();
 server.listen(port, () => {

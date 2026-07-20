@@ -4,28 +4,29 @@ import api from '../Utils/axiosInstance'
 import toast from 'react-hot-toast'
 
 export interface LoginIn {
-    email: string,
-    password: string
+  email: string,
+  password: string
 };
 
 export interface SignupIn extends LoginIn {
-    name: string,
-    university: string,
+  name: string,
+  university: string,
 }
 
 interface UserDetails extends SignupIn {
-    image: string,
-    _id: string,
-    auth: boolean
+  image: string,
+  _id: string,
+  auth: boolean
 }
 
 type Store = {
-    email: null | string,
-    user: null | UserDetails
-    signUp: (data: SignupIn) => Promise<boolean>
-    auth: (data: string) => Promise<void>
-    login: (data: LoginIn) => Promise<boolean>
-    logout: () => void
+  email: null | string,
+  user: null | UserDetails
+  signUp: (data: SignupIn) => Promise<boolean>
+  auth: (data: string) => Promise<void>
+  login: (data: LoginIn) => Promise<boolean>
+  updateImage: (data: any) => Promise<void>
+  logout: () => void
 }
 
 const useUserStore = create<Store>()(
@@ -45,9 +46,8 @@ const useUserStore = create<Store>()(
           });
 
           const response = await res;
-
-          // ⚠️ Make sure backend sends email, not user object
-          set({ email: response?.data?.email });
+          console.log(response)
+          set({ email: response?.data?.user });
 
           return true;
         } catch (error) {
@@ -97,6 +97,32 @@ const useUserStore = create<Store>()(
         } catch (error) {
           console.log(error);
           return false;
+        }
+      },
+
+      updateImage: async (data: any) => {
+        try {
+          const newDataForm = new FormData();
+          newDataForm.append("image", data)
+          const response = api.put("user/update-image", newDataForm, {
+            headers: {
+              "Content-Type": "multipart/form-data",
+            }
+          });
+
+          toast.promise(response, {
+            loading: "loading...",
+            success: (res) => res.data.message || "Login success",
+            error: (err) => err.response?.data?.message || err.message || "Internal Server Error"
+          });
+          const res = await response;
+          set((state) => ({
+            user: state.user
+              ? { ...state.user, image: res.data.image }
+              : state.user
+          }));
+        } catch (error) {
+          console.log(error)
         }
       },
 
